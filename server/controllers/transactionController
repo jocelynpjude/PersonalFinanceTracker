@@ -1,0 +1,48 @@
+const db = require("../db/database");
+
+exports.getTransactions = (req, res) => {
+  db.all("SELECT * FROM transactions", [], (err, rows) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+    res.json(rows);
+  });
+};
+
+exports.addTransaction = (req, res) => {
+  const { date, description, amount, category } = req.body;
+
+  const sql = `
+    INSERT INTO transactions (date, description, amount, category)
+    VALUES (?, ?, ?, ?)
+  `;
+
+  db.run(sql, [date, description, amount, category], function (err) {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+
+    res.json({
+      id: this.lastID,
+      date,
+      description,
+      amount,
+      category,
+    });
+  });
+};
+
+exports.deleteTransaction = (req, res) => {
+  const { id } = req.params;
+
+  db.run("DELETE FROM transactions WHERE id = ?", [id], function (err) {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+
+    res.json({ message: "Transaction deleted" });
+  });
+};
